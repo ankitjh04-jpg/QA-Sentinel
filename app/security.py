@@ -226,6 +226,17 @@ def purge_expired_sessions() -> None:
     execute("DELETE FROM sessions WHERE expires_at < ?", (utc_now(),))
 
 
+# --------------------------------------------------------------------------- #
+# demo accounts (seeded into the database on startup for reviewers / demos)
+# --------------------------------------------------------------------------- #
+DEMO_ACCOUNTS: list[dict[str, str]] = [
+    {"email": "ankit@gmail.com", "password": "ankit8000", "name": "Ankit"},
+    {"email": "gulshankumar2542004@gmail.com", "password": "Kumar@123", "name": "Gulshan Kumar"},
+    {"email": "ravi.sharma@example.com", "password": "Ravi@2024", "name": "Ravi Sharma"},
+    {"email": "priya.mehta@example.com", "password": "Priya#9988", "name": "Priya Mehta"},
+]
+
+
 def new_user_id() -> str:
     return new_id("usr")
 

@@ -1065,3 +1065,62 @@ table.data .id { font-family: var(--font-mono); font-size: 11px; color: var(--mu
   .shell { grid-template-columns: 1fr; }
   body::before, body::after { display: none; }
 }
+
+/* Demo accounts card (sign-in page) */
+.demo-accounts {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.demo-accounts .eyebrow {
+  margin: 0 0 10px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: var(--muted);
+}
+.demo-list {
+  display: grid;
+  gap: 8px;
+}
+.demo-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.demo-acc {
+  flex: 1;
+  min-width: 0;
+}
+.demo-name {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text);
+}
+.demo-email {
+  font-size: 12px;
+  color: var(--muted);
+  font-family: var(--font-mono, monospace);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.demo-pw {
+  font-size: 12.5px;
+  font-family: var(--font-mono, monospace);
+  color: var(--accent);
+  background: var(--surface);
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 170px;
+}

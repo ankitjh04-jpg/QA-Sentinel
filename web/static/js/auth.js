@@ -127,6 +127,11 @@ export function renderAuth() {
       }
     </p>
 
+    <div class="demo-accounts" id="demo-accounts">
+      <p class="eyebrow" style="font-size:11.5px;text-transform:uppercase;letter-spacing:.14em">Demo accounts (pre-seeded)</p>
+      <div class="demo-list" id="demo-list"><div class="skeleton" style="width:100%;height:14px;margin:6px 0"></div></div>
+    </div>
+
     <div class="row" style="justify-content:space-between;margin-top:26px">
       ${themeToggle()}
       <button class="btn btn-ghost btn-sm" data-demo-sandbox>Try the sandbox</button>
@@ -237,9 +242,30 @@ export function renderAuth() {
     });
   });
 
+  fetchDemoAccounts();
   bindThemeToggles(document);
 }
 
+async function fetchDemoAccounts() {
+  const list = document.getElementById("demo-list");
+  if (!list) return;
+  try {
+    const { demo_accounts } = await api("/auth/demo-accounts");
+    list.innerHTML = demo_accounts
+      .map(
+        (acc) => `<div class="demo-row">
+          <div class="demo-acc">
+            <div class="demo-name">${esc(acc.name)}</div>
+            <div class="demo-email">${esc(acc.email)}</div>
+          </div>
+          <div class="demo-pw">${esc(acc.password)}</div>
+        </div>`
+      )
+      .join("");
+  } catch {
+    list.innerHTML = `<div class="muted" style="font-size:12px">Demo accounts unavailable.</div>`;
+  }
+}
 function loadGoogleScript() {
   if (window.google && window.google.accounts) return Promise.resolve();
   if (googleScriptLoading) return googleScriptLoading;

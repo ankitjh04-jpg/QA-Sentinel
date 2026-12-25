@@ -14,6 +14,7 @@ from ..config import settings
 from ..db import execute, log_event, new_id, query_one, utc_now
 from ..deps import current_user, require_user
 from ..security import (
+    DEMO_ACCOUNTS,
     auth_limiter,
     client_ip,
     end_session,
@@ -151,6 +152,17 @@ def auth_config() -> dict:
         "llm_model": settings.llm_model if settings.llm_enabled else None,
         "environment": settings.app_env,
     }
+
+
+@router.get("/demo-accounts")
+def demo_accounts() -> dict:
+    """List the seeded demo accounts (demo / development only).
+
+    Intended to be displayed on the sign-in page so reviewers can pick a
+    pre-seeded account instead of signing up. Passwords are included because
+    these are throwaway demo credentials, not real user accounts.
+    """
+    return {"demo_accounts": [dict(account) for account in DEMO_ACCOUNTS]}
 
 
 @router.put("/profile")

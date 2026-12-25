@@ -12,10 +12,10 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from .config import settings
-from .db import init_db, log_error
+from .db import execute, init_db, log_error, log_event, new_id, query_one, utc_now
 from .deps import require_client
 from .routers import auth, insights, projects, runs, tests
-from .security import purge_expired_sessions
+from .security import DEMO_ACCOUNTS, hash_password, purge_expired_sessions
 
 logging.basicConfig(
     level=logging.INFO,
@@ -28,9 +28,41 @@ logging.basicConfig(
 log = logging.getLogger("qa")
 
 
+def seed_demo_accounts() -> None:
+    """Ensure the seeded demo accounts exist so reviewers can sign in without signing up."""
+    for account in DEMO_ACCOUNTS:
+        existing = query_one(
+            "SELECT id FROM users WHERE email=? COLLATE NOCASE", (account["email"],)
+        )
+        if existing:
+            continue
+        user_id = new_id("usr")
+        execute(
+            "INSERT INTO users (id, email, name, password_hash, provider, created_at)"
+            " VALUES (?,?,?,?,?,?)",
+            (
+                user_id,
+                account["email"],
+                account["name"],
+                hash_password(account["password"]),
+                "password",
+                utc_now(),
+            ),
+        )
+        log_event(
+            "account.created",
+            user_id,
+            "user",
+            user_id,
+            "provider=password demo=true",
+            ip="system",
+        )
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    seed_demo_accounts()
     purge_expired_sessions()
     log.info("QA Sentinel %s ready · db=%s · ai=%s", settings.version, settings.database_path, settings.llm_enabled)
     yield
